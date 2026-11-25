@@ -11,6 +11,13 @@ use yii\db\Expression;
 
 class RefrescarTokenController extends JsonController {
 
+  /**
+   * Segundos durante los que un refresh token ya usado se sigue aceptando.
+   * Cubre renovaciones simultáneas legítimas (varias pestañas, StrictMode,
+   * interceptor y useAuth a la vez); pasado el margen, reutilizarlo da 401.
+   */
+  private const MARGEN_REUTILIZACION = 30;
+
   public $accionesPermitidas = ["post"];
 
   public static function mostrarEnOpenapi(): bool {
@@ -25,7 +32,11 @@ class RefrescarTokenController extends JsonController {
     $refreshToken = RefreshTokenUsuario::find()
       ->andWhere(["token" => $token])
       ->andWhere(['>=', 'expiracion', new Expression('NOW()')])
-      ->andWhere(["eliminado" => null])
+      ->andWhere([
+        'OR',
+        ['eliminado' => null],
+        ['>=', 'eliminado', new Expression("NOW() - INTERVAL '" . self::MARGEN_REUTILIZACION . " seconds'")],
+      ])
       ->one();
 
     if ($refreshToken === null) {
@@ -49,8 +60,23 @@ class RefrescarTokenController extends JsonController {
     }
 
 
-    $modelo->removeRefreshToken($token);
+    $this->marcarRefreshTokenUsado($token);
 
     return new Respuesta($modelo);
+  }
+
+  /**
+   * Registra el primer uso del refresh token. La condición sobre "eliminado"
+   * conserva la hora del primer uso, de la que depende el margen.
+   */
+  private function marcarRefreshTokenUsado(string $token): void {
+    RefreshTokenUsuario::updateAll(
+      ['eliminado' => new Expression('NOW()')],
+      [
+        'AND',
+        ['token' => $token],
+        ['eliminado' => null],
+      ]
+    );
   }
 }

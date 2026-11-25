@@ -15,6 +15,7 @@ class Sesion extends Usuario {
       'estatus',
       'foto',
       'rol',
+      'idAlbergue',
       'permisos' => function ($model) {
         /** @var self $model */
         return array_keys(array_filter($model->cargarPermisos()));

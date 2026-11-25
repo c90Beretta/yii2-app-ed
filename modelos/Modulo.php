@@ -25,6 +25,10 @@ class Modulo extends ModeloBase {
   public const GRUPO = 'GRUPO';
   public const CONFIGURACION = 'CONFIGURACION';
   public const BITACORA = 'BITACORA';
+  public const CATALOGO = 'CATALOGO';
+  public const ALBERGUE = 'ALBERGUE';
+  public const ESPACIO = 'ESPACIO';
+  public const REGISTRO = 'REGISTRO';
 
   /**
    * {@inheritdoc}

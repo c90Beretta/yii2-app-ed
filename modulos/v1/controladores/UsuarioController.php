@@ -162,17 +162,23 @@ class UsuarioController extends AuthController {
 
       PermisoUsuario::updateAll(['eliminado' => new Expression('now()')], ["idUsuario" => $modelo->id]);
       foreach ($permisos as $permisoData) {
+        // Acepta el id del permiso o el objeto completo, como GrupoController.
+        $idPermiso = is_array($permisoData) ? ($permisoData["id"] ?? "") : $permisoData;
+        if ($idPermiso === "") {
+          continue;
+        }
+
         $permiso = new PermisoUsuario();
         $permiso->id = $permiso->uuid();
         $permiso->idUsuario = $modelo->id;
-        $permiso->idPermiso = $permisoData["id"];
+        $permiso->idPermiso = $idPermiso;
         $permiso->asignado = new Expression('now()');
         $permiso->creado = new Expression('now()');
         $permiso->eliminado = null;
 
         if (!$permiso->save()) {
           $transaccion->rollBack();
-          return (new Respuesta($permisoData))
+          return (new Respuesta($permiso))
             ->esError()
             ->mensaje("Hubo un problema al guardar permisos");
         }

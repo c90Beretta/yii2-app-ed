@@ -28,6 +28,10 @@ class Permiso extends ModeloBase {
   public const MENU_ADMINISTRACION_GRUPO = 'MENU_ADMINISTRACION_GRUPO';
   public const MENU_ADMINISTRACION_CONFIGURACION = 'MENU_ADMINISTRACION_CONFIGURACION';
   public const MENU_ADMINISTRACION_BITACORA = 'MENU_ADMINISTRACION_BITACORA';
+  public const MENU_ALBERGUE = 'MENU_ALBERGUE';
+  public const MENU_ESPACIO = 'MENU_ESPACIO';
+  public const MENU_REGISTRO = 'MENU_REGISTRO';
+  public const MENU_OCUPACION = 'MENU_OCUPACION';
 
   public const USUARIO_CREAR = 'USUARIO_CREAR';
   public const USUARIO_EDITAR = 'USUARIO_EDITAR';
@@ -42,6 +46,32 @@ class Permiso extends ModeloBase {
   public const CONFIGURACION_IMPORTAR = 'CONFIGURACION_IMPORTAR';
   public const CONFIGURACION_EXPORTAR = 'CONFIGURACION_EXPORTAR';
   public const BITACORA_VER = 'BITACORA_VER';
+  public const CATALOGO_VER = 'CATALOGO_VER';
+  /**
+   * Permisos generales de catálogo retirados por la migración
+   * m261124_120000_permisos_por_catalogo en favor de permisos por tabla.
+   * Se conservan sólo porque m261122_120000 los crea.
+   */
+  public const CATALOGO_CREAR = 'CATALOGO_CREAR';
+  public const CATALOGO_EDITAR = 'CATALOGO_EDITAR';
+  public const CATALOGO_ELIMINAR = 'CATALOGO_ELIMINAR';
+  public const CATALOGO_IMPORTAR = 'CATALOGO_IMPORTAR';
+  public const CATALOGO_EXPORTAR = 'CATALOGO_EXPORTAR';
+  public const ALBERGUE_VER = 'ALBERGUE_VER';
+  public const ALBERGUE_CREAR = 'ALBERGUE_CREAR';
+  public const ALBERGUE_EDITAR = 'ALBERGUE_EDITAR';
+  public const ALBERGUE_ELIMINAR = 'ALBERGUE_ELIMINAR';
+  public const ESPACIO_VER = 'ESPACIO_VER';
+  public const ESPACIO_CREAR = 'ESPACIO_CREAR';
+  public const ESPACIO_EDITAR = 'ESPACIO_EDITAR';
+  public const ESPACIO_ELIMINAR = 'ESPACIO_ELIMINAR';
+  public const REGISTRO_VER = 'REGISTRO_VER';
+  public const REGISTRO_CREAR = 'REGISTRO_CREAR';
+  public const REGISTRO_EDITAR = 'REGISTRO_EDITAR';
+  public const REGISTRO_ELIMINAR = 'REGISTRO_ELIMINAR';
+  public const REGISTRO_ASIGNAR_ESPACIO = 'REGISTRO_ASIGNAR_ESPACIO';
+  public const REGISTRO_SEGUIMIENTO = 'REGISTRO_SEGUIMIENTO';
+  public const REGISTRO_EGRESO = 'REGISTRO_EGRESO';
 
   public const ADMINISTRACION = [
     self::MENU_ADMINISTRACION,
@@ -68,6 +98,22 @@ class Permiso extends ModeloBase {
 
   public static function tableName() {
     return 'Permiso';
+  }
+
+  public static function catalogoMenu(string $recurso): string {
+    return 'MENU_CATALOGOS_' . strtoupper($recurso);
+  }
+
+  public static function catalogoCrear(string $recurso): string {
+    return strtoupper($recurso) . '_CREAR';
+  }
+
+  public static function catalogoEditar(string $recurso): string {
+    return strtoupper($recurso) . '_EDITAR';
+  }
+
+  public static function catalogoEliminar(string $recurso): string {
+    return strtoupper($recurso) . '_ELIMINAR';
   }
 
   public static function catalogoImportar(string $recurso): string {

@@ -29,10 +29,14 @@ use yii\db\Query;
  * @property int|null $pin
  * @property string|null $totpSemilla
  * @property bool $totpActivo
+ * @property string|null $cargo
+ * @property string|null $institucion
+ * @property string|null $idAlbergue
  *
  * @property Media[] $media
  * @property Permiso[] $permisos
  * @property Grupo[] $grupos
+ * @property Albergue|null $albergue
  * @property Usuario|null $creador
  * @property Usuario|null $modificador
  */
@@ -67,7 +71,7 @@ class Usuario extends \eDesarrollos\models\Usuario {
     return [
       [['id', 'correo', 'nombre', 'apellidos', 'rol'], 'required'],
       [['clave'], 'required', 'on' => [self::SCENARIO_DEFAULT, self::ESCENARIO_CREAR]],
-      [['estatus'], 'default', 'value' => null],
+      [['estatus', 'cargo', 'institucion', 'idAlbergue'], 'default', 'value' => null],
       [['estatus'], 'integer'],
       [['totpActivo'], 'boolean'],
       [['creado', 'modificado', 'eliminado'], 'safe'],
@@ -76,6 +80,10 @@ class Usuario extends \eDesarrollos\models\Usuario {
       [['correo'], 'string', 'max' => 128],
       [['clave', 'nombre', 'apellidos', 'telefono', 'alias', 'rol', 'login'], 'string', 'max' => 100],
       [['foto'], 'string', 'max' => 300],
+      [['cargo'], 'string', 'max' => 150],
+      [['institucion'], 'string', 'max' => 200],
+      [['idAlbergue'], 'string', 'max' => 36],
+      [['idAlbergue'], 'exist', 'skipOnError' => true, 'targetClass' => Albergue::class, 'targetAttribute' => ['idAlbergue' => 'id'], 'filter' => ['eliminado' => null]],
       [['id'], 'unique'],
       [['idUsuarioCreador'], 'exist', 'skipOnError' => true, 'targetClass' => self::class, 'targetAttribute' => ['idUsuarioCreador' => 'id']],
       [['idUsuarioModificador'], 'exist', 'skipOnError' => true, 'targetClass' => self::class, 'targetAttribute' => ['idUsuarioModificador' => 'id']],
@@ -96,6 +104,9 @@ class Usuario extends \eDesarrollos\models\Usuario {
       'rol',
       'login',
       'totpActivo',
+      'cargo',
+      'institucion',
+      'idAlbergue',
     ];
     $scenarios[self::ESCENARIO_ACTUALIZAR] = [
       'correo',
@@ -107,6 +118,9 @@ class Usuario extends \eDesarrollos\models\Usuario {
       'foto',
       'rol',
       'login',
+      'cargo',
+      'institucion',
+      'idAlbergue',
     ];
     return $scenarios;
   }
@@ -127,6 +141,9 @@ class Usuario extends \eDesarrollos\models\Usuario {
       'foto' => 'Foto',
       'rol' => 'Rol',
       'login' => 'Login',
+      'cargo' => 'Cargo',
+      'institucion' => 'Institución',
+      'idAlbergue' => 'Albergue asignado',
       'idUsuarioCreador' => 'Usuario creador',
       'idUsuarioModificador' => 'Usuario modificador',
       'creado' => 'Creado',
@@ -158,6 +175,9 @@ class Usuario extends \eDesarrollos\models\Usuario {
       'foto',
       'rol',
       'login',
+      'cargo',
+      'institucion',
+      'idAlbergue',
       'idUsuarioCreador',
       'idUsuarioModificador',
       'creado',
@@ -179,6 +199,7 @@ class Usuario extends \eDesarrollos\models\Usuario {
       'rutas',
       'creador',
       'modificador',
+      'albergue',
     ];
   }
 
@@ -224,6 +245,10 @@ class Usuario extends \eDesarrollos\models\Usuario {
    */
   public function getMedia() {
     return $this->hasMany(Media::class, ['idUsuario' => 'id']);
+  }
+
+  public function getAlbergue() {
+    return $this->hasOne(Albergue::class, ['id' => 'idAlbergue']);
   }
 
   public function getCreador() {

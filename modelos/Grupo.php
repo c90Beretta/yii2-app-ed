@@ -5,6 +5,10 @@ namespace app\modelos;
 class Grupo extends ModeloBase {
 
   public const ADMINISTRADORES = 'Administradores';
+  public const COORDINADORES_ALBERGUE = 'Coordinadores de albergue';
+  public const SUPERVISORES = 'Supervisores';
+  public const CAPTURISTAS = 'Capturistas';
+  public const CONSULTA = 'Consulta';
   public const ESCENARIO_CREAR = 'crear';
   public const ESCENARIO_ACTUALIZAR = 'actualizar';
 

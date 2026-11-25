@@ -16,11 +16,8 @@ $config = [
       ->where(['clave' => \app\modelos\Configuracion::CLAVE_ZONA_HORARIA])
       ->scalar();
 
-    if (is_string($zonaHoraria) && in_array(
-      $zonaHoraria,
-      \DateTimeZone::listIdentifiers(\DateTimeZone::AMERICA),
-      true
-    )) {
+    $zonasHorarias = \DateTimeZone::listIdentifiers(\DateTimeZone::AMERICA);
+    if (is_string($zonaHoraria) && in_array($zonaHoraria, $zonasHorarias, true)) {
       \Yii::$app->timeZone = $zonaHoraria;
     }
   },
@@ -78,14 +75,24 @@ $config = [
     ],
     'response' => [
       'class' => 'yii\web\Response',
-      'format' => yii\web\Response::FORMAT_JSON, /*
+      'format' => yii\web\Response::FORMAT_JSON,
       'on beforeSend' => function ($event) {
-        /** @var \yii\web\Response $response * /
+        /** @var \yii\web\Response $response */
         $response = $event->sender;
 
         // Salir si no es un error a transformar o si ya está en el formato correcto
         if (!($response->isClientError || $response->isServerError) || !is_array($response->data) || isset($response->data['errores'])) {
           return;
+        }
+        
+        $headers = $response->getHeaders();
+        if (!$headers->has('Access-Control-Allow-Origin')) {
+          $origin = \Yii::$app->getRequest()->getHeaders()->get('Origin');
+          $headers->set('Access-Control-Allow-Origin', $origin ?: '*');
+          $headers->set('Access-Control-Allow-Credentials', 'true');
+          $headers->set('Access-Control-Allow-Methods', 'POST, GET, DELETE, PUT, OPTIONS');
+          $headers->set('Access-Control-Allow-Headers', 'Origin, Content-Type, Accept, Authorization, X-Requested-With, Content-Disposition, Content-Length');
+          $headers->set('Access-Control-Expose-Headers', 'Content-Disposition, Content-Length, Content-Type');
         }
 
         $data = $response->data;
@@ -97,7 +104,7 @@ $config = [
           $r->cuerpo['type'] = $data['type'];
         }
         $response->data = $r->cuerpo;
-      } // */
+      }
     ],
   ],
 
