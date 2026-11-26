@@ -109,7 +109,7 @@ class m261112_120000_agrega_grupos_permisos extends Migration {
       ]);
     }
 
-    foreach (array_keys($permisos) as $idPermiso) {
+    foreach (Permiso::ADMINISTRACION as $idPermiso) {
       $asignado = (new Query())
         ->from('PermisoGrupo')
         ->where([
